@@ -9,6 +9,10 @@
 #include <sys/tty.h>
 typedef struct {void *base;size_t size;} Header;
 static size_t live_bytes,peak_bytes;
+size_t rp_free_arena_bytes(void){
+    struct mallinfo heap=mallinfo();
+    return heap.fordblks>0 ? (size_t)heap.fordblks : 0;
+}
 size_t rp_rust_bytes(void){return live_bytes;}
 size_t rp_rust_peak(void){return peak_bytes;}
 static void allocation_failure(size_t size,size_t align,const char *reason) {

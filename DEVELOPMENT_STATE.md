@@ -110,3 +110,23 @@ Rebuilt 831677f reference ELF ef7007be543e6071c887244829d85f3f0f5521b4e591b26db4
 in separate original worktree. Compare with c9cf3a7 ELF 859e5bbaacc70cddfbc520772fcd0e8e84d903c9207fee9a2e90f060f1579b7f.
 Next explicitly dismiss the dialog with Circle (keyboard c, guest Z).
 Review intermediate screenshots and compare marked intervals only.
+
+## Experiment after Vulkan calibration
+
+Verified Drive recovery archive 08-vulkan.tar.gz contains the two native ELFs.
+The original automated tutorial test could remain on a help overlay.
+route-motion.json sends guest key 90 down and up after HUD detection and
+waits for acknowledgment, then runs three timed segments. Review dismissal,
+coin count and movement captures. Do not use the manually steered calibration
+run (base1). Intervals are wall-time based and may traverse different positions.
+
+New opt-in experiment only: RP_EXTRA_PLAYER_FEATURES=pressure-headroom
+scripts/build-puffle.sh release. The baseline calibration logged 143 forced
+collections with median duration 51.65 ms across the launch. Try 7 MiB growth
+instead of 4 MiB after a collection leaves 96 to below 104 MiB of live Rust
+allocations, only when the C arena reports at least 16 MiB free. Bound this
+extra allowance by 108 MiB, keep the original emergency and cache-trim paths.
+Aggregate free bytes do not guarantee contiguous space. Check failures,
+draw gaps and heap peaks before accepting. No change to default GC settings.
+The experiment compiled to ELF aa4a433edd0b77bf3a8928756fcafd14df14267389b8b9cce67c3237c5eaf23d.
+26 Rust tests passed with one ignored benchmark, plus 7 portable and 8 Python tests.

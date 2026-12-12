@@ -1,4 +1,6 @@
 //! Native Ruffle bridge. All entry points must run on the same PPE thread.
+#[cfg(any(test, all(target_os="ps3", feature="pressure-headroom")))]
+mod pressure;
 mod renderer;
 mod audio;
 mod storage;
@@ -38,8 +40,16 @@ fn collect_under_pressure(handle:&Handle,p:&mut Player){
  let after=unsafe{rp_rust_bytes()};
  // Hysteresis avoids completing a cycle every frame when assets dominate.
  // A high surviving set still retries before the observed native exhaustion.
+ #[cfg(feature="pressure-headroom")]
+ {
+  unsafe extern "C" { fn rp_free_arena_bytes() -> usize; }
+  handle.next_gc.set(pressure::next(after, unsafe { rp_free_arena_bytes() }));
+ }
+ #[cfg(not(feature="pressure-headroom"))]
+ {
  let growth=if after>=108*1024*1024{1024*1024}else{4*1024*1024};
  handle.next_gc.set((after+growth).clamp(96*1024*1024,116*1024*1024));
+ }
  println!("GC pressure before={} after={} duration_us={}",before,after,start.elapsed().as_micros());
 }
 #[unsafe(no_mangle)]pub unsafe extern "C" fn rp_player_tick(p:*mut c_void,ms:f64){if p.is_null()||!ms.is_finite()||ms<0.{return;}let handle=unsafe{player(p)};let mut p=handle.player.lock().unwrap();
