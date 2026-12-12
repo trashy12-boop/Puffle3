@@ -24,7 +24,7 @@ def metrics(gaps):
                 worst_ms=max(g), over_100ms_pct=100*sum(t>100 for t in g)/n)
 
 
-def extract(folder,route):
+def extract(folder,route, *, include_gaps=False):
     run = json.loads((folder/'run.json').read_text())
     if run['status'] != 'route-completed-review-required':
         raise ValueError('incomplete route')
@@ -54,6 +54,9 @@ def extract(folder,route):
         render.extend(s[1] for s in sample)
         windows.append(metrics(gaps))
     result = metrics(all_gaps)
+    if include_gaps:
+        result['_gaps'] = all_gaps
+    result['capture_sha256'] = hashlib.sha256((folder/'benchmark-frames.csv').read_bytes()).hexdigest()
     # These samples span the whole movie launch, including menus.
     core = folder/'ruffle-core.log'
     if core.is_file():
@@ -67,6 +70,9 @@ def extract(folder,route):
     if emulator.is_file():
         text = emulator.read_text(errors='replace')
         peaks = re.findall(r'RAM Usage: \d+MB \(Peak: (\d+)MB\)',text)
+        cpu = re.findall(r'CPU Usage: Total: ([0-9.]+)%',text)
+        if cpu:
+            result['mean_rpcs3_cpu_pct_full_run'] = stats.mean(map(float,cpu))
         result.update(max_rpcs3_mb=max(map(int,peaks),default=None),
                       port_error_count=text.count('CELL_AUDIO_ERROR_PORT_NOT_RUN'))
     monitor = folder.with_name(folder.name+'-audio.json')
@@ -86,11 +92,35 @@ def extract(folder,route):
     return result
 
 
+def pool(results):
+    """Combine complete movement gaps, retaining single-launch variability."""
+    if len(results) < 3:
+        raise ValueError('need at least three separate launches per ELF')
+    if len({r['capture_sha256'] for r in results}) != len(results):
+        raise ValueError('duplicate timing capture')
+    for r in results[1:]:
+        if any(r[k] != results[0][k] for k in ('inputs','initial_state','elf')):
+            raise ValueError('different inputs, initial state or ELF')
+    pooled = metrics([gap for r in results for gap in r['_gaps']])
+    return dict(elf=results[0]['elf'], launches=len(results), pooled=pooled,
+                individual_fps=[r['fps'] for r in results],
+                individual_low1=[r['low1'] for r in results])
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('route',type=Path)
     parser.add_argument('folders',type=Path,nargs='+')
+    parser.add_argument('--pool',action='store_true',
+                        help='print one JSON summary for repeated launches of a single ELF without writing stats')
     args=parser.parse_args()
+    if args.pool:
+        try:
+            summary = pool([extract(f,args.route,include_gaps=True) for f in args.folders])
+        except ValueError as e:
+            parser.error(str(e))
+        print(json.dumps(summary,indent=2))
+        parser.exit()
     results=[extract(f,args.route) for f in args.folders]
     for r in results[1:]:
         if any(r[k]!=results[0][k] for k in ('inputs','initial_state')):

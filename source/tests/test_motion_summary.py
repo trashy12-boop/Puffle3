@@ -53,3 +53,17 @@ class MotionSummary(unittest.TestCase):
             capture.write_text(csv.replace('20000,10000,500','20000,9000,500',1))
             with self.assertRaises(ValueError):
                 module['extract'](root,route)
+
+    def test_pool(self):
+        runs = [dict(module['metrics'](g), _gaps=g, inputs={}, initial_state={},
+                     elf='a', capture_sha256=str(i))
+                for i,g in enumerate(([10]*500,[20]*300,[30]*200))]
+        summary = module['pool'](runs)
+        self.assertAlmostEqual(summary['pooled']['fps'],1000/17)
+        self.assertAlmostEqual(summary['pooled']['low01'],1000/30)
+        for invalid in (runs[:2],runs+[runs[0]]):
+            with self.assertRaises(ValueError):
+                module['pool'](invalid)
+        for k in ('elf','inputs','initial_state'):
+            with self.assertRaises(ValueError):
+                module['pool'](runs[:2]+[dict(runs[2],**{k:'changed'})])
