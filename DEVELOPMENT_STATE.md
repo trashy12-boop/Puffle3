@@ -275,3 +275,12 @@ watch_virtual_property and string_paths_reference_launder differ from upstream
 in both arms. Pending timed replay, PS3 build and native validation.
 Do not accept audio1 in the GC series. The tutorial remained open and a
 host compiler overlapped the capture.
+
+Native opt-in lookup.elf compiled with RP_EXTRA_PLAYER_FEATURES=single-lookup
+scripts/build-puffle.sh release from cb63175, hash
+24bf30aca2e76bbd82808f521d0e83a0ae2fcd5fd4acaac61d12526ba4642d99.
+26 Rust tests passed with one ignored benchmark. 13 Python tests passed.
+Use scripts/compare-motion.py ROUTE --reference A B C --candidate D E F
+on reviewed movement folders. It also checks across groups for duplicate
+CSVs, unmatched initial profiles and route, configuration or emulator
+differences. No inference about physical GPU or console performance.

@@ -89,3 +89,20 @@ class MotionSummary(unittest.TestCase):
             self.assertEqual(record,check(root,route,'hash'))
             with self.assertRaisesRegex(ValueError,'another capture'):
                 check(root,route,'other')
+
+    def test_group_comparison(self):
+        compare = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+                                     'scripts/compare-motion.py'))['compare']
+        def captures(elf, gap):
+            gaps = [gap]*400
+            return [dict(module['metrics'](gaps), _gaps=gaps, inputs={'scenario':'s'},
+                         initial_state={}, elf=elf, capture_sha256=elf+str(i),
+                         motion_draw_failures=0) for i in range(3)]
+        a, b = captures('a',20),captures('b',16)
+        self.assertAlmostEqual(compare(a,b)['change_pct']['fps'],25)
+        for key,value in [('elf','a'),('inputs',{}),('initial_state',{'changed':True}),
+                          ('capture_sha256','a0'),('motion_draw_failures',1)]:
+            with self.assertRaises(ValueError):
+                compare(a,[dict(b[0],**{key:value})]+b[1:])
+        with self.assertRaises(ValueError):
+            compare(a,b[:2])
