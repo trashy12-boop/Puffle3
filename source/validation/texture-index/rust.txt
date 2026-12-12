@@ -1,0 +1,28 @@
+test audio_tests::embedded_pcm_reaches_real_ruffle_mixer ... ok
+test performance_tests::bitmap_fast_path_and_texture_updates_render_correctly ... ok
+test performance_tests::bitmap_workload_benchmark ... ignored, release-only synthetic renderer benchmark, not console game FPS
+test performance_tests::opaque_sprite_matches_pattern_and_rejects_unsafe_copies ... ok
+test performance_tests::unchanged_bitmap_borrows_pixels_and_keeps_premultiplied_alpha ... ok
+test renderer::cache_tests::cache_eviction_stays_within_memory_and_entry_limits ... ok
+test renderer::cache_tests::cached_paths_match_background_transform_color_and_mask_changes ... ok
+test renderer::cache_tests::masked_cache_reuses_exact_masks_and_handles_nested_alpha_changes ... ok
+test renderer::cache_tests::mutable_bitmap_fill_invalidates_cached_draw ... ok
+test renderer::cache_tests::narrow_fractional_mask_cache_matches_uncached_pixels ... ok
+test renderer::draw_cache::tests::repeated_replacements_keep_newest_entry_and_bounded_queue ... ok
+test renderer::draw_cache::tests::stale_records_cannot_evict_replacement_out_of_order ... ok
+test renderer::mask_cache::tests::bounds_include_low_alpha_edges_and_empty_masks ... ok
+test renderer::mask_cache::tests::exact_masks_reuse_identity_and_evicted_ids_are_not_recycled ... ok
+test renderer::mask_cache::tests::hash_collision_does_not_alias_different_masks ... ok
+test renderer::offscreen_tests::bitmap_readback_contains_offscreen_render_and_restores_stage ... ok
+test renderer::rsx_backend::compact_tests::indices_preserve_the_u16_boundary_and_exact_vertices ... ok
+test renderer::rsx_clip::tests::curves_and_multiple_contours_are_rejected ... ok
+test renderer::rsx_clip::tests::empty_mask_remains_empty_and_cannot_escape_parent ... ok
+test renderer::rsx_clip::tests::fractional_edges_and_shear_are_rejected ... ok
+test renderer::rsx_clip::tests::malformed_and_multi_draw_masks_use_fallback ... ok
+test renderer::rsx_clip::tests::nested_masks_intersect_and_restore ... ok
+test renderer::rsx_clip::tests::rectangles_allow_reflection_and_clip_to_viewport ... ok
+test renderer::tests::nested_mask_clips_and_pop_restores_parent ... ok
+test tests::real_avm1_controller_moves_rendered_shape ... ok
+test tests::rejects_oversized_declared_movie ... ok
+test result: ok. 25 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

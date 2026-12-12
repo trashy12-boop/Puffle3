@@ -16,3 +16,9 @@ slowed the 16-bitmap case. Last verified checkpoint 03-bitmap.tar.gz.
 Run python3 scripts/replay-textures.py /path/to/ref /path/to/candidate
 from source after building each host example per scripts/build-host-benchmarks.sh
 with avm1-fast-paths enabled for both. Five paired runs, host only.
+
+Opaque sprites now use a direct row copy only in software, with full guards.
+PS3 release configuration rebuilt (sprite-hashes.txt). 25 Rust tests passed,
+one intentionally ignored. See sprites.json for five host pairs. Keep on
+experimental branch pending native timing. Last verified Drive archive
+04-indexed.tar.gz. Next measure software fallback separately from RSX.

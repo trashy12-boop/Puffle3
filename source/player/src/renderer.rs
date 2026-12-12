@@ -116,6 +116,11 @@ impl CommandHandler for SoftwareRenderer {
  fn render_bitmap(&mut self,b:BitmapHandle,mut t:Transform,smooth:bool,snap:PixelSnapping,r:PixelRegion){
   if self.clearing{return;}let started=self.profile.then(std::time::Instant::now);snap.apply(&mut t.matrix);
   let b=image(&b).0.borrow();
+  if self.clip.is_none() && t.color_transform==swf::ColorTransform::IDENTITY &&
+     copy_opaque_sprite(&mut self.pixels,&b,t.matrix,&r) {
+   if let Some(start)=started{self.stats.bitmap_ns+=start.elapsed().as_nanos() as u64;}
+   return;
+  }
   let copy=bitmap_pixels(&b,&t.color_transform);
   let mut paint=sk::Paint::default();paint.shader=sk::Pattern::new(copy.as_ref().as_ref(),sk::SpreadMode::Pad,if smooth{sk::FilterQuality::Bilinear}else{sk::FilterQuality::Nearest},1.,sk::Transform::from_translate(-(r.x_min as f32),-(r.y_min as f32)));
   if let Some(rect)=bounds(r.width(),r.height()){self.pixels.fill_rect(rect,&paint,matrix(t.matrix),self.clip.as_ref().map(|c|c.pixels.as_ref()));}if let Some(start)=started{self.stats.bitmap_ns+=start.elapsed().as_nanos() as u64;}
@@ -130,6 +135,35 @@ impl CommandHandler for SoftwareRenderer {
  fn pop_mask(&mut self){if let Some(m)=self.masks.pop(){self.clip=m.parent;}self.clearing=false;}
  fn blend(&mut self,c:CommandList,_:RenderBlendMode){self.execute(c)}
  fn render_alpha_mask(&mut self,c:CommandList,m:CommandList){self.push_mask();self.execute(m);self.activate_mask();self.execute(c);self.pop_mask();}
+}
+
+// For an opaque, pixel-aligned full sprite, source-over replaces every
+// destination pixel. Validate the entire source before writing any row.
+// Check current bytes each draw because BitmapData may have changed.
+pub(crate) fn copy_opaque_sprite(dst: &mut sk::Pixmap, src: &sk::Pixmap,
+                                 m: Matrix, region: &PixelRegion) -> bool {
+    if m.a != 1.0 || m.d != 1.0 || m.b != 0.0 || m.c != 0.0 ||
+        region.x_min != 0 || region.y_min != 0 ||
+        region.x_max != src.width() || region.y_max != src.height() {
+        return false;
+    }
+    let (tx, ty) = (m.tx.get(), m.ty.get());
+    if tx < 0 || ty < 0 || tx % 20 != 0 || ty % 20 != 0 {
+        return false;
+    }
+    let (x, y) = ((tx / 20) as u32, (ty / 20) as u32);
+    if x + src.width() > dst.width() || y + src.height() > dst.height() ||
+        !src.data().chunks_exact(4).all(|p| p[3] == 255) {
+        return false;
+    }
+    let pitch = dst.width() as usize * 4;
+    let width = src.width() as usize * 4;
+    let start = y as usize * pitch + x as usize * 4;
+    for (row, pixels) in src.data().chunks_exact(width).enumerate() {
+        let offset = start + row * pitch;
+        dst.data_mut()[offset..offset + width].copy_from_slice(pixels);
+    }
+    true
 }
 
 use std::{borrow::Cow,num::NonZeroU32};
