@@ -144,3 +144,21 @@ Default-feature release rebuilt as audio.elf with SHA256
 f709df4a977eb3c4c257e4f2b7462efd4c8422fc4d91728b5fafcb82f2a5eb84.
 Verify with RPCS3 and PulseAudio monitor before accepting. Do not mix its
 measurements with the earlier timing arms or the optional GC experiment.
+
+## Native movement analysis
+
+Verified prior checkpoint 10-audio.tar.gz. From source, call
+python3 scripts/summarize-motion.py validation/sm63-exclusive/route-motion.json /path/to/base2 /path/to/trial1
+on native runner folders. Use a matching scenario, default warm settings and
+the same --state-template from scripts/make-sm63-benchmark-state.py.
+ELF hashes identify build arms. Runner source_commit identifies the checkout
+when launching and can differ from the compiled revision. Ignore base1
+(manual inputs) and vk3 (dialog). Validate movement by checking dismissed,
+Right and Left screenshots in each segment. The summary rejects timing
+discontinuities, extra input acknowledgments, truncated captures, changed
+movie/route/RPCS3/config files and differing starting profiles.
+Use the original frame CSV for each run. Only count gaps whose endpoints
+are inside a movement window. Report 1% low as reciprocal mean of the
+slowest ceil(0.01*N) gaps. Withhold 0.1% below 1000 complete samples.
+Pressure totals include initialization and menu time. Trials are unpaced
+by any host benchmarking code but the PS3 player retains its native pacing.
