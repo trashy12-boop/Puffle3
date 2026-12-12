@@ -7,6 +7,17 @@ accepting a scene as gameplay; a completed route alone is not correctness proof.
 import argparse,hashlib,json,os,re,shutil,subprocess,time
 from pathlib import Path
 
+def check_emulator_memory(tail,limit_mib):
+    # Some isolated Linux hosts omit VmRSS. Keep the built-in performance
+    # sensor independent of procfs and retain its own reported units.
+    samples=re.findall(r'RAM Usage: (\d+)MB \(Peak: (\d+)MB\)',tail)
+    if not samples:
+        return None
+    used,peak=map(int,samples[-1])
+    if used>limit_mib:
+        raise RuntimeError('RPCS3 exceeded memory guard (emulator sensor)')
+    return used,peak
+
 def digest(p):
     h=hashlib.sha256()
     with p.open('rb') as f:
@@ -79,7 +90,7 @@ def main():
     atlas_marker=data/'gradient-atlas-enable'
     original_atlas=atlas_marker.read_bytes() if atlas_marker.exists() else None
     start=time.monotonic();r=None;x=None;held=set();last_memory_sample=0
-    metadata['memory_samples']=[]
+    metadata['memory_samples']=[];metadata['sensor_memory_mb']=[]
     def alive():
         nonlocal last_memory_sample
         if r.poll() is not None:raise RuntimeError(f'RPCS3 exited ({r.returncode})')
@@ -98,6 +109,9 @@ def main():
             if emulog.exists():
                 with emulog.open('rb') as f:
                     f.seek(max(0,emulog.stat().st_size-16384));tail=f.read().decode(errors='replace')
+                measured=check_emulator_memory(tail,a.max_rss_mib)
+                if measured:
+                    metadata['sensor_memory_mb'].append([last_memory_sample-start,*measured])
                 if 'Thread terminated due to fatal error' in tail:raise RuntimeError('RPCS3 fatal error; inspect RPCS3.log')
         return text
     def wait(seconds):
@@ -140,7 +154,7 @@ def main():
         pattern='Puffle|Ruffle|'+re.escape(a.executable.name)
         ids=subprocess.run([str(a.xdotool),'search','--name',pattern],env=env,capture_output=True,text=True,check=True).stdout.split()
         if not ids:raise RuntimeError('no native game window')
-        xd('windowfocus',ids[-1]);shot('browser')
+        xd('windowfocus',ids[-1]);wait(.8);shot('browser')
         input_id=0
         for index,step in enumerate(route['steps']):
             metadata['inputs'].append({'host_seconds':time.monotonic()-start,'step':step})

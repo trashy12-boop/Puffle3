@@ -7,6 +7,12 @@ from PIL import Image
 spec=importlib.util.spec_from_file_location('runner',Path(__file__).resolve().parents[1]/'scripts/benchmark-rpcs3.py')
 runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
 class RunnerTests(unittest.TestCase):
+ def test_sensor_memory_limit_without_procfs(self):
+  sample='PERF: RAM Usage: 120MB (Peak: 130MB)\nPERF: RAM Usage: 5401MB (Peak: 5600MB)'
+  self.assertIsNone(runner.check_emulator_memory('',5400))
+  self.assertEqual(runner.check_emulator_memory(sample,6000),(5401,5600))
+  with self.assertRaisesRegex(RuntimeError,'memory guard'):
+   runner.check_emulator_memory(sample,5400)
  def run_case(self,root,fail=False,locked=False):
   config=root/'config';cache=root/'cache';data=config/'rpcs3/dev_hdd0/ruffle'
   (data/'games').mkdir(parents=True);(data/'profiles').mkdir();(data/'saves').mkdir()

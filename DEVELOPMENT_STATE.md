@@ -89,3 +89,24 @@ parallel. Do not use those timings for release decisions. No games in backup.
 Next isolate glyph/texture errors, then run serial warmed gameplay with
 matched main and experimental executables. Last verified prior archive
 06-recovery.tar.gz. No change to native build or stable branch.
+
+## Vulkan and tutorial calibration
+
+Previous verified checkpoint 07-RPCS3.tar.gz. The original route-tutorial.json
+can leave the first tutorial panel open even when the HUD is present. Exclude
+that run from gameplay comparisons. Measured 608 draw intervals behind the
+dialog, 13.11/s on candidate, not moving gameplay.
+
+Debian 13 mesa-vulkan-drivers with lavapipe, VK_ICD_FILENAMES pointing at
+lvp_icd.json, Vulkan, Shader Mode numeric 0 (legacy single-threaded),
+2 shader threads and 4 LLVM threads boot successfully. Async shader
+interpreter exceeded 9 GB in one startup. Runner now checks the RPCS3
+performance sensor independently of procfs and allows the browser to paint.
+The packaged DejaVuSans.ttf must also be staged in the title's USRDIR/ui
+under dev_hdd0/game/RFLP00001 for standalone ELF testing. Text is visible
+with this setup. PulseAudio loopback with a 48 kHz stereo null sink and
+parec monitor has nonzero samples. No physical audio output was tested.
+Rebuilt 831677f reference ELF ef7007be543e6071c887244829d85f3f0f5521b4e591b26db44e4ba67643218c
+in separate original worktree. Compare with c9cf3a7 ELF 859e5bbaacc70cddfbc520772fcd0e8e84d903c9207fee9a2e90f060f1579b7f.
+Next explicitly dismiss the dialog with Circle (keyboard c, guest Z).
+Review intermediate screenshots and compare marked intervals only.
