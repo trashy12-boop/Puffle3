@@ -3,13 +3,13 @@
 ## Recovery
 
 - Preserved reference main 831677f7ac082afafce71f8f77cf52fe27c83609, 01.10 v6. No stable promotion.
-- Experimental branch perf/rsx-texture-index. Latest successful native code c9cf3a7e185170580b3c855fd89bf3a80f302342. Built release configuration, RFLP00001 unchanged. No native execution or release approval.
-- Latest Drive checkpoint verified before this commit [05-sprites.tar.gz](https://drive.google.com/file/d/16PFhREXi_-QKzjuGuDUEbWQcvUdEu-rQ/view). For later ones check [Recovery Checkpoints](https://drive.google.com/drive/folders/1yM0sbfnGwA2OBzZ8qvASJMX3_Xt5PPbM). Each archive records the preceding verification to avoid a self-reference. Prefer the most recent verified manifest.
+- Experimental branch perf/rsx-texture-index. Latest successful native code 281ca55 (audio.elf). Built release configuration, RFLP00001 unchanged. Tested under RPCS3 only. No release approval.
+- Latest verified recovery before this commit is 11-motion.tar.gz. Prefer the most recent verified manifest in private recovery storage.
 - Extract the final checkpoint, then run git clone -b perf/rsx-texture-index Puffle3.bundle p and git -C p fsck --full. Compare git -C p rev-parse HEAD to the manifest. The bundle includes main. Alternatively fetch the branch from https://github.com/trashy12-boop/Puffle3.git.
 
 ## Results
 
-See source/validation/texture-index for raw paired samples. Linux x86_64 VM, AMD EPYC 9V74, 9 logical CPUs, CPU 2 affinity, GCC 14.2 -O2, Rust 1.99.1, PPU GCC 13.2.0 -O2 -mcpu=cell. No physical GPU exposed. The RSX probe hashes commands then also rasterizes in software. Its host cost includes both. Neither reciprocal host timings nor old physical v5 logs establish current gameplay FPS.
+See source/validation/texture-index for raw paired samples. Linux x86_64 VM, GCC 14.2 -O2, Rust 1.99.1, PPU GCC 13.2.0 -O2 -mcpu=cell. No physical GPU exposed. The RSX probe hashes commands then also rasterizes in software. Its host cost includes both. Neither reciprocal host timings nor old physical v5 logs establish current gameplay FPS.
 
 - c5bd47a and b07226a replace linear searches with bounded chains, retaining full key checks, revision validation and fenced compaction. Extra static arrays total 2176 bytes. Seven alternating paired runs in paired.json. Median CPU ns/draw at 384 persistent textures fell 88.683 to 33.963, at 128 temporary textures 52.350 to 33.487. One persistent texture worsened 25.473 to 26.818. An unconditional slot-zero check hurt the 16-texture case by 7.01% and was discarded (third.json). Index-only full replay changes were small, including a 2.43% slowdown on grid16. Keep experimental.
 - c9cf3a7 adds guarded opaque copies for in-bounds integer translations without masks or color changes. Remaining cases keep tiny-skia. This only accelerates the software path. Five pairs per SWF, alternating order, discard first ten timings per run, compare every RSX record and software images every 30 frames and last. Median of run mean render times, ms.
@@ -162,3 +162,20 @@ are inside a movement window. Report 1% low as reciprocal mean of the
 slowest ceil(0.01*N) gaps. Withhold 0.1% below 1000 complete samples.
 Pressure totals include initialization and menu time. Trials are unpaced
 by any host benchmarking code but the PS3 player retains its native pacing.
+
+## Verification under RPCS3
+
+Each pre-fix launch (base2, trial1, gc1) logged one idle-port error. Three separate
+post-fix starts (sound1 through sound3) each logged one port start, zero
+CELL_AUDIO_ERROR_PORT_NOT_RUN errors, nonzero guest PCM and nonzero samples
+at the isolated 48 kHz stereo PulseAudio monitor. See source/validation/sm63-exclusive/audio-startup.json.
+These are startup probes only. First launch included JIT warmup. Different capture
+lengths make RMS incomparable. Check clipping, prolonged playback, resets and
+real PS3 output separately. Monitor peaks reached absolute 32768 in movement runs.
+From the recovery archive follow RESUME.md, then run bash run sound4 audio sound.json
+from emu with an unused output name. The runner terminates RPCS3 after capture.
+
+First three movement windows per ELF reviewed visually. base2 13.55 FPS,
+trial1 12.52, gc1 13.52. Keep pressure-headroom opt-in pending fresh launches.
+No stable changes. Different menu waits, wall-clock input positions, cache state
+and concurrent checkpoint activity may affect single-run results.

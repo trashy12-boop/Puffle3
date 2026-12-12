@@ -1,0 +1,80 @@
+{
+  "base2": {
+    "elf": "ef7007be543e6071c887244829d85f3f0f5521b4e591b26db44e4ba67643218c",
+    "scenario": "21f19f4b6936ae1869afda44911abca8aeb9a34c49c0424569208d97260cde6b",
+    "port_errors": 1,
+    "starts": 1,
+    "ring": true,
+    "monitor": {
+      "total_seconds": 187.0,
+      "nonzero_samples": 15318584,
+      "peak": 32768,
+      "rms": 5222.118296933503
+    }
+  },
+  "trial1": {
+    "elf": "859e5bbaacc70cddfbc520772fcd0e8e84d903c9207fee9a2e90f060f1579b7f",
+    "scenario": "21f19f4b6936ae1869afda44911abca8aeb9a34c49c0424569208d97260cde6b",
+    "port_errors": 1,
+    "starts": 1,
+    "ring": true,
+    "monitor": {
+      "total_seconds": 181.0,
+      "nonzero_samples": 14961094,
+      "peak": 32768,
+      "rms": 5303.135161166998
+    }
+  },
+  "gc1": {
+    "elf": "aa4a433edd0b77bf3a8928756fcafd14df14267389b8b9cce67c3237c5eaf23d",
+    "scenario": "21f19f4b6936ae1869afda44911abca8aeb9a34c49c0424569208d97260cde6b",
+    "port_errors": 1,
+    "starts": 1,
+    "ring": true,
+    "monitor": {
+      "total_seconds": 265.0,
+      "nonzero_samples": 15524827,
+      "peak": 32768,
+      "rms": 4427.024666173737
+    }
+  },
+  "sound1": {
+    "elf": "f709df4a977eb3c4c257e4f2b7462efd4c8422fc4d91728b5fafcb82f2a5eb84",
+    "scenario": "418b56760f24daa47463e52930718906854e9ec83f87053e22be4301912a7908",
+    "port_errors": 0,
+    "starts": 1,
+    "ring": true,
+    "monitor": {
+      "total_seconds": 94.0,
+      "nonzero_samples": 379146,
+      "peak": 22275,
+      "rms": 1127.1107700563198
+    }
+  },
+  "sound2": {
+    "elf": "f709df4a977eb3c4c257e4f2b7462efd4c8422fc4d91728b5fafcb82f2a5eb84",
+    "scenario": "418b56760f24daa47463e52930718906854e9ec83f87053e22be4301912a7908",
+    "port_errors": 0,
+    "starts": 1,
+    "ring": true,
+    "monitor": {
+      "total_seconds": 15.0,
+      "nonzero_samples": 402204,
+      "peak": 17848,
+      "rms": 2917.997370097246
+    }
+  },
+  "sound3": {
+    "elf": "f709df4a977eb3c4c257e4f2b7462efd4c8422fc4d91728b5fafcb82f2a5eb84",
+    "scenario": "418b56760f24daa47463e52930718906854e9ec83f87053e22be4301912a7908",
+    "port_errors": 0,
+    "starts": 1,
+    "ring": true,
+    "monitor": {
+      "total_seconds": 16.0,
+      "nonzero_samples": 445688,
+      "peak": 22275,
+      "rms": 3053.948702300655
+    }
+  }
+}
