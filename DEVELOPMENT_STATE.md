@@ -253,3 +253,25 @@ SHA256 9b2e9d4a3b8be021013f179c62ce35ef69111f27e850e700048f17c279181fcd.
 Use bash settled audio1 relax1 relax2 audio2 audio3 relax3 in the recovered
 emu folder with unused names and both caches primed. Inspect each scene.
 Results pending. Stable branch unchanged.
+
+## AVM1 lookup experiment
+
+Most recent recovery confirmed before this change is 16-settled.tar.gz.
+A native-host profile of 3400 replay frames sampled 14198 instruction
+pointers. The host RSX command recorder alone accounted for 38% of samples,
+so this cannot estimate console speed. Among AVM1 symbols, interpreter
+execution and property map lookup were prominent. The last 600 frames
+averaged 27810 opcodes and 6876 gets per simulation frame.
+Patch 12 adds an opt-in single-lookup feature. Avoid probing an absent name
+again for a getter and then a stored value. Keep virtual properties and super
+on the previous path. Preserve display properties, child names, depth and
+__resolve ordering. No long-lived cache or GPU change.
+
+Build the host benchmark twice with --features
+host-rsx-probe,profile-vm,path-snapshots,avm1-fast-paths and then the same
+plus ,single-lookup (see scripts/build-host-benchmarks.sh). Run
+scripts/compare-avm1-fast-paths.py BASE CANDIDATE OUT. All 51 traces agreed.
+watch_virtual_property and string_paths_reference_launder differ from upstream
+in both arms. Pending timed replay, PS3 build and native validation.
+Do not accept audio1 in the GC series. The tutorial remained open and a
+host compiler overlapped the capture.

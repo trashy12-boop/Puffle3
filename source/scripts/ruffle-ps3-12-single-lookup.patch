@@ -1,0 +1,67 @@
+--- a/core/Cargo.toml
++++ b/core/Cargo.toml
+@@ -80,6 +80,7 @@
+ [features]
+ puffle-direct-dispatch = []
+ puffle-fast-properties = []
++puffle-single-lookup = ["puffle-fast-properties"]
+ puffle-inline-args = []
+ puffle-path-snapshots = []
+ puffle-profile = []
+--- a/core/src/avm1/object.rs
++++ b/core/src/avm1/object.rs
+@@ -449,7 +449,18 @@
+             return Err(Error::PrototypeRecursionLimit);
+         }
+ 
+-        #[cfg(feature = "puffle-fast-properties")]
++        #[cfg(feature = "puffle-single-lookup")]
++        match p.lookup_plain_property(name, activation) {
++            Some(Some(value)) => return Ok(Some((value, depth))),
++            Some(None) => {
++                proto = p.proto(activation);
++                depth += 1;
++                continue;
++            }
++            None => {} // super or virtual property may invoke ActionScript
++        }
++
++        #[cfg(all(feature = "puffle-fast-properties", not(feature = "puffle-single-lookup")))]
+         if let Some(value) = p.get_own_stored_fast(name, activation) {
+             return Ok(Some((value, depth)));
+         }
+--- a/core/src/avm1/object/script_object.rs
++++ b/core/src/avm1/object/script_object.rs
+@@ -179,6 +179,32 @@
+             .map(|property| property.data())
+     }
+ 
++    /// Outer None requests the full getter path. Inner None means this
++    /// object has no visible local value, so prototype search can advance.
++    #[cfg(feature = "puffle-single-lookup")]
++    pub(super) fn lookup_plain_property(
++        self,
++        name: AvmString<'gc>,
++        activation: &mut Activation<'_, 'gc>,
++    ) -> Option<Option<Value<'gc>>> {
++        let read = self.0.borrow();
++        if matches!(read.native, NativeObject::Super(_)) {
++            return None;
++        }
++        if let Some(prop) = read.properties.get(name, activation.is_case_sensitive())
++            && prop.allow_swf_version(activation.swf_version())
++        {
++            if prop.is_virtual() {
++                return None;
++            }
++            return Some(Some(prop.data()));
++        }
++        // Match get_local_stored for absent and version-hidden properties.
++        // Stage names and children precede the prototype chain.
++        Some(read.native.as_display_object()
++            .and_then(|dobj| stage_object::get_property(dobj, name, activation)))
++    }
++
+     /// Read a visible own stored property without invoking ActionScript.
+     /// Virtual, version-hidden and super properties keep the full lookup path.
+     /// No value is cached, so writes, deletes and prototype edits are immediate.

@@ -21,6 +21,7 @@ tiny-skia = { path = "../vendor/tiny-skia", default-features = false, features =
 
 [features]
 pressure-headroom = []
+single-lookup = ["ruffle_core/puffle-single-lookup"]
 direct-dispatch = ["ruffle_core/puffle-direct-dispatch"]
 profile-alloc = []
 avm1-fast-paths = ["fast-properties", "inline-args"]
