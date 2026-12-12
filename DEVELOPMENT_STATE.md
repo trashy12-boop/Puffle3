@@ -298,3 +298,38 @@ the VM was slower. Castle intro and tutorial logic medians rose 9.52%
 and 2.85% respectively. The host benchmark includes a software reference
 and a command recorder. These results do not predict delivered FPS.
 Keep disabled pending PS3 validation. No user-facing package.
+
+## Isolated GC comparison with corrected audio
+
+Verified prior archive 19-host.tar.gz. Use the recovered archive root.
+
+```sh
+python3 p/source/scripts/compare-motion.py p/source/validation/sm63-exclusive/route-settled.json --reference emu/audio2 emu/audio5 emu/audio7 --candidate emu/relax1 emu/relax2 emu/relax3
+```
+
+See settled-gc.json in source/validation/sm63-exclusive. Three accepted
+launches per arm, reviewed manually. The longer wait did not fix all
+navigation failures. audio1/3/4/6 stayed at the sign, exclude them.
+RPCS3 Vulkan CPU rendering, identical input hashes, profile and scenario.
+Host compilation during the menus of relax1 and relax2 finished before
+their timed movement. Ignore full-launch CPU percentages for comparisons.
+The test order was affected by rejected sessions. Input is wall-clock
+based and the exact route varies.
+
+| Guest movement | post-audio default | plus pressure-headroom |
+| --- | ---: | ---: |
+| gaps | 1440 | 1492 |
+| average FPS | 12.800 | 13.522 |
+| median FPS | 13.703 | 13.806 |
+| 1% low FPS | 5.864 | 7.921 |
+| p99 ms | 150.096 | 118.012 |
+| gaps >100 ms | 11.04% | 2.82% |
+| peak C allocated KiB | 172528 | 173564 |
+| forced GC events, entire launches | 422 | 72 |
+
+Average +5.65%, 1% low +35.07%. All six showed nonzero PCM and zero
+reported motion draw failures and idle-port errors. The 0.1% lows use
+only two intervals per arm. This is one game against a development
+control. The older comparison vs main on a different route only gained
+13.39% in 1% low. Keep disabled until confirmed on matched main, other
+games and sustained low-memory testing. No physical PS3 assessment.
