@@ -4,7 +4,7 @@
 
 - Preserved reference main 831677f7ac082afafce71f8f77cf52fe27c83609, 01.10 v6. No stable promotion.
 - Experimental branch perf/rsx-texture-index. Latest successful native code 281ca55 (audio.elf). Built release configuration, RFLP00001 unchanged. Tested under RPCS3 only. No release approval.
-- Latest verified recovery before this commit is 11-motion.tar.gz. Prefer the most recent verified manifest in private recovery storage.
+- Latest verified recovery before this commit is 14-repeat.tar.gz. Prefer the most recent verified manifest in private recovery storage.
 - Extract the final checkpoint, then run git clone -b perf/rsx-texture-index Puffle3.bundle p and git -C p fsck --full. Compare git -C p rev-parse HEAD to the manifest. The bundle includes main. Alternatively fetch the branch from https://github.com/trashy12-boop/Puffle3.git.
 
 ## Results
@@ -192,3 +192,52 @@ without the images or matching scene records need new captures for pooling.
 Use --pool with three or more reviewed launches of one ELF. Duplicate capture
 hashes, missing inputs, different configurations or mixed ELFs are rejected.
 The 0.1% low can depend on just two frames even with three runs.
+
+## Current decision after three accepted launches per arm
+
+See source/validation/sm63-exclusive/motion-results.json. Native PPU ELFs
+under RPCS3 0.0.44-20769 with 4.93 firmware, Vulkan lavapipe on virtualized
+x86-64. Super Mario 63 only. Three movement windows per launch. Reviewed
+displacement in all six accepted launches. Excluded gc2, base4 and gc4 for
+visible modal overlays. trial1 (c9cf3a7) is exploratory only, 12.52 FPS in
+one launch. It is excluded from both pooled summaries.
+
+| Guest draw measure | main 831677f | 926360f with pressure-headroom |
+| --- | ---: | ---: |
+| Complete movement gaps | 1577 | 1547 |
+| Mean draw FPS | 13.335 | 13.300 |
+| Median FPS | 14.178 | 13.759 |
+| 1% low FPS | 7.115 | 8.067 |
+| 0.1% low FPS (two intervals only) | 5.606 | 6.775 |
+| Median gap ms | 70.532 | 72.678 |
+| p99 gap ms | 122.319 | 112.703 |
+| Gaps over 100 ms | 8.117% | 4.202% |
+| Forced GC calls across launches | 406 | 74 |
+| Forced GC time across launches, s | 21.922 | 3.755 |
+| Highest sampled C allocation, KiB | 170717 | 174957 |
+
+These timings include capture overhead. RPCS3 CPU and memory fields include
+menus and first-use compilation in gc1. Different wall times, guest positions,
+shared host load and a checkpoint during the initial baseline limit precision.
+The experiment includes prior texture changes so this comparison cannot
+isolate the GC effect. No detected motion draw failures. No validation of
+long sessions, GPU presentation, real console memory margins or audio quality.
+Keep GC disabled by default. The mean changed by -0.26%, 1% low by +13.39%.
+No release or stable merge. Eight portable and twelve Python checks passed.
+
+After cloning the recovery bundle as p, run the following from archive root.
+
+```sh
+python3 report.py base2 base3 base5 gc1 gc3 gc5
+git -C p diff --exit-code -- source/validation/sm63-exclusive/motion-results.json
+python3 audio-check.py | diff - p/source/validation/sm63-exclusive/audio-startup.json
+cd p/source
+scripts/test-portable.sh
+python3 -m unittest discover -s tests
+```
+
+Next build two otherwise identical ELFs from 281ca55 with and without
+pressure-headroom. Prime both caches, alternate order and check C arena
+fragmentation during sustained play. Calibrate a fresh route with a longer
+pre-dismissal wait on both arms. Profile AVM1 logic against render time,
+then repeat with a second game before considering any promotion.
