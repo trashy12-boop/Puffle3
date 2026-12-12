@@ -62,3 +62,30 @@ python3 scripts/summarize-draws.py --start 100 --frames 3000 --base a1.csv a2.cs
 Next profile real AVM1 VM/GC, mask fallback frequency and the proportion of eligible sprites. Test small texture sets on PPE before retaining the index. Validate moving scenes and blended edges on console. No matching firmware installation, RPCS3, game route or GPU here. No stable merge or tag until representative evidence clears the release criteria. Keep local games, firmware and secrets outside archives.
 
 Reference study used RPCS3 RSX/Common/texture_cache.h, PR 16350 and issue 19625 for invalidation and regression risks. No RPCS3 code imported.
+
+## RPCS3 follow-up, 2026-12-12
+
+Supersedes the missing-runtime note above. RPCS3 0.0.44-20769 (33afa21f),
+official PS3 4.93 firmware and stock Debian 13 Xvfb/xdotool packages were
+saved separately in the private development tools folder. Restore both PUP
+parts with sh restaurar.sh and SHA256SUMS. Installation succeeded via
+--installfw. Use a private XDG config/cache, DISPLAY on Xvfb 1280x720x24,
+LIBGL_ALWAYS_SOFTWARE=1 and QT_X11_NO_MITSHM=1. Use one persistent shell
+for the display, RPCS3 and xdotool. Use OpenGL (Mesa llvmpipe LLVM 19),
+four LLVM compilation threads, --no-gui and an isolated game directory with
+one SWF at a time. Enable the benchmark marker. Wait for main menu ready,
+focus the window then hold keyboard X for 350 ms. Avoid running a second
+instance while the firmware installer compiles modules. A clean restart
+after closing the welcome window restored keyboard pad input.
+
+Native candidate ELF SHA256 859e5bbaacc70cddfbc520772fcd0e8e84d903c9207fee9a2e90f060f1579b7f.
+One smoke launch each. Super Mario 63 reached START, A Koopa's Revenge and
+The Right Mix reached menus, Bullet Bill showed its opening. Puffle browser
+glyphs appeared as blocks and Mario showed black gaps in the intro.
+The audio device failed to open. No claim about gameplay performance.
+All four also passed three matched Linux host pairs at 180 startup frames
+with matching sampled RGBA and command hashes, while RPCS3 compiled in
+parallel. Do not use those timings for release decisions. No games in backup.
+Next isolate glyph/texture errors, then run serial warmed gameplay with
+matched main and experimental executables. Last verified prior archive
+06-recovery.tar.gz. No change to native build or stable branch.
