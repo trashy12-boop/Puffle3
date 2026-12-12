@@ -34,6 +34,14 @@ void rp_rsx_reason(uint32_t reason) {if(reason<9) reasons[reason]++;}
 void rp_rsx_reason_stats(uint64_t *out) {memcpy(out,reasons,sizeof reasons);}
 static struct {const uint8_t *source;uint32_t w,h,start,pitch;int premul;} uploads[128];
 static unsigned upload_count;
+/* At most 128 uploads per frame. A hash collision still requires a
+ * pointer, dimensions and premultiplication match. */
+static uint8_t upload_head[256], upload_next[128];
+
+static unsigned upload_bucket(const uint8_t *pixels)
+{
+    return ((uint32_t)(uintptr_t)pixels * 2654435769u) >> 24;
+}
 /* IDs come from Rust's monotonic BitmapHandle identifiers, never raw
  * addresses, and generations change whenever bitmap pixels are modified. */
 static struct {uint64_t id,revision,seen;uint32_t w,h,start,pitch;int premul;} persistent[384];
@@ -213,6 +221,7 @@ int rp_rsx_begin(uint32_t rgb)
         rsxkit_fence_wait(fence);
         perf.fence_wait_us+=sysGetSystemTime()-start;
     }
+    if (upload_count) memset(upload_head,0,sizeof upload_head);
     current=0; active=0; pending_count=0; vertex_used=transient_used=upload_count=0;
     frame_clip[0]=frame_clip[1]=0;frame_clip[2]=320;frame_clip[3]=240;
 #if RP_RSX_GRADIENT_ATLAS
@@ -317,13 +326,16 @@ int rp_rsx_mesh(const rsxkit_vertex *v, uint32_t n,
         }
         if (!stable) {
             if (texture_id) compact_requested=1;
-            for (unsigned i=0;i<upload_count;i++)
+            unsigned bucket=upload_bucket(pixels);
+            for (unsigned link=upload_head[bucket];link;link=upload_next[link-1]) {
+                unsigned i=link-1;
                 if (uploads[i].source==pixels && uploads[i].w==w && uploads[i].h==h &&
                     uploads[i].premul==premultiplied) {
                     start=uploads[i].start;
                     pitch=uploads[i].pitch;
                     cached=1;break;
                 }
+            }
             if (!cached) {
                 uint32_t aligned=(transient_used+127u)&~127u;
                 if (need>TRANSIENT_BYTES || aligned>TRANSIENT_BYTES-(uint32_t)need) {
@@ -335,7 +347,8 @@ int rp_rsx_mesh(const rsxkit_vertex *v, uint32_t n,
                     uploads[upload_count].source=pixels;uploads[upload_count].w=w;
                     uploads[upload_count].h=h;uploads[upload_count].premul=premultiplied;
                     uploads[upload_count].start=start;uploads[upload_count].pitch=pitch;
-                    upload_count++;
+                    upload_next[upload_count]=upload_head[bucket];
+                    upload_head[bucket]=(uint8_t)(++upload_count);
                 }
             }
         }
