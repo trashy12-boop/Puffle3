@@ -128,6 +128,61 @@ int main(void){
     assert(rp_rsx_mesh(triangle,3,tex,2,1,1,0,0,0,0,mult,add,42,1));
     assert(rp_rsx_mesh(triangle,3,tex,2,1,1,0,0,0,0,tinted,add,42,1));
     rp_rsx_end(1);assert(draw_count==before_draws+2);
+    /* Force 384 full-width IDs into the same chain (equal high/low
+       halves). Verify every slot via its own texel, including after a
+       pressure-triggered collection that moves the surviving bitmap. */
+    rp_rsx_cache_reset();
+    assert(rp_rsx_begin(0));
+    uint8_t colors[384][4];
+    for (unsigned i=0;i<384;i++) {
+        uint64_t id=(i+1)*UINT64_C(0x100000001);
+        colors[i][0]=(uint8_t)i;colors[i][1]=(uint8_t)(i>>8);
+        colors[i][2]=0;colors[i][3]=255;
+        assert(rp_rsx_mesh(triangle,3,colors[i],1,1,0,0,0,0,0,mult,add,id,0));
+    }
+    rp_rsx_end(1);
+    assert(rp_rsx_begin(0));
+    for (unsigned i=0;i<384;i++) {
+        uint64_t id=(i+1)*UINT64_C(0x100000001);
+        assert(rp_rsx_mesh(triangle,3,colors[i],1,1,0,0,0,0,0,mult,add,id,0));
+        rp_rsx_flush();
+        assert(!memcmp(last_pixel,colors[i],4));
+    }
+    rp_rsx_end(1);
+    assert(rp_rsx_begin(0));
+    uint64_t survivor=384*UINT64_C(0x100000001);
+    assert(rp_rsx_mesh(triangle,3,colors[383],1,1,0,0,0,0,0,mult,add,survivor,0));
+    assert(rp_rsx_mesh(triangle,3,tex,1,1,0,0,0,0,0,mult,add,999,0));
+    rp_rsx_end(1);
+    assert(rp_rsx_begin(0));
+    rp_rsx_profile_snapshot(&p);
+    uint64_t hits=p.persistent_hits;
+    assert(rp_rsx_mesh(triangle,3,colors[383],1,1,0,0,0,0,0,mult,add,survivor,0));
+    rp_rsx_flush();
+    rp_rsx_profile_snapshot(&p);
+    assert(p.persistent_hits==hits+1 && !memcmp(last_pixel,colors[383],4));
+    assert(last_texture_offset==1024+4u*1024*1024);
+    assert(!rp_rsx_mesh(triangle,3,colors[383],1,1,0,0,0,0,0,mult,add,survivor,1));
+    rp_rsx_end(0);
+    /* Transient keys include alpha mode and size. Each new frame must
+       upload changed data even if the backing address stays identical. */
+    uint8_t scratch[8]={64,32,16,128,0,0,0,255};
+    for (int f=0;f<2;f++) {
+        assert(rp_rsx_begin(0));
+        scratch[0]=(uint8_t)(64+f);
+        rp_rsx_profile_snapshot(&p);
+        uint64_t uploads=p.transient_uploads;
+        for (int pass=0;pass<2;pass++) {
+            for (int k=0;k<3;k++) {
+                assert(rp_rsx_mesh(triangle,3,scratch,k==2?2:1,1,k==1,0,0,0,0,mult,add,0,0));
+                rp_rsx_flush();
+                assert(last_pixel[0]==(k==1?scratch[0]*255/128:scratch[0]));
+            }
+        }
+        rp_rsx_profile_snapshot(&p);
+        assert(p.transient_uploads==uploads+3);
+        rp_rsx_end(1);
+    }
     rp_rsx_shutdown();assert(!rp_rsx_ready());
     puts("RSX mock: upload, conversion, reuse, synchronization and shutdown passed");
     return 0;
