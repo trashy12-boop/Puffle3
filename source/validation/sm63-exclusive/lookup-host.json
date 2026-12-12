@@ -1,0 +1,541 @@
+{
+  "environment": "host",
+  "swf_sha256": "b1ddb2f7ac6c09e7154771ac2335d962d58536b8dba5720b8c5ff18bb65c917a",
+  "replay_sha256": "3027c79c735688c8a0f8093fd8d28f5ed40f592bbb0c019f03fd88d7355343ac",
+  "note": "320x240, fixed 32 Hz movie clock, sound mixer, C RSX command recorder plus software reference images; no GPU or console FPS measurement",
+  "runs": [
+    {
+      "label": "baseline",
+      "pair": 0,
+      "binary_sha256": "0e4dabaf935a1221b7df83bba7796bfae7ffff9de6722335c6f893b38c0a03d5",
+      "peak_process_rss_kib": 184804,
+      "scenes": {
+        "title": {
+          "logic_ms": 0.20090043714285713,
+          "render_ms": 7.049290214285715,
+          "audio_ms": 0.06780138857142858,
+          "vm_us": 48.66571428571429,
+          "gc_us": 56.98571428571429,
+          "collision_us": 0.98,
+          "mean_host_work_ms": 7.31799204,
+          "p99_host_work_ms": 21.4738,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "file_selection": {
+          "logic_ms": 0.49156252500000003,
+          "render_ms": 16.65439728,
+          "audio_ms": 0.07460807,
+          "vm_us": 207.685,
+          "gc_us": 119.725,
+          "collision_us": 11.405,
+          "mean_host_work_ms": 17.220567875,
+          "p99_host_work_ms": 33.937861999999996,
+          "rsx_accepted_frames": 200,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 200
+        },
+        "startup": {
+          "logic_ms": 0.5491090285714286,
+          "render_ms": 13.173939668571428,
+          "audio_ms": 0.06544991428571428,
+          "vm_us": 197.61714285714285,
+          "gc_us": 192.38857142857142,
+          "collision_us": 9.36,
+          "mean_host_work_ms": 13.788498611428572,
+          "p99_host_work_ms": 38.751867000000004,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "castle_intro": {
+          "logic_ms": 0.55441419,
+          "render_ms": 17.47867915,
+          "audio_ms": 0.08106656,
+          "vm_us": 117.00571428571429,
+          "gc_us": 185.8542857142857,
+          "collision_us": 5.2942857142857145,
+          "mean_host_work_ms": 18.1141599,
+          "p99_host_work_ms": 41.57377,
+          "rsx_accepted_frames": 700,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 700
+        },
+        "tutorial": {
+          "logic_ms": 2.4106794225,
+          "render_ms": 18.83596107,
+          "audio_ms": 0.0778309,
+          "vm_us": 1427.6175,
+          "gc_us": 553.845,
+          "collision_us": 50.015,
+          "mean_host_work_ms": 21.3244713925,
+          "p99_host_work_ms": 49.408328,
+          "rsx_accepted_frames": 400,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 400
+        },
+        "moving_jumping_scrolling": {
+          "logic_ms": 5.3751926,
+          "render_ms": 24.32122564,
+          "audio_ms": 0.096048395,
+          "vm_us": 3352.4083333333333,
+          "gc_us": 1132.2483333333332,
+          "collision_us": 129.26333333333332,
+          "mean_host_work_ms": 29.792466635,
+          "p99_host_work_ms": 47.069656,
+          "rsx_accepted_frames": 600,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 600
+        }
+      }
+    },
+    {
+      "label": "optimized",
+      "pair": 0,
+      "binary_sha256": "71ef5016373a1ac409a5abc08c89ad8dab19a8bcdd3943c8b42190cde9b7cb04",
+      "peak_process_rss_kib": 184752,
+      "scenes": {
+        "title": {
+          "logic_ms": 0.09741179428571428,
+          "render_ms": 7.037371165714286,
+          "audio_ms": 0.07721662,
+          "vm_us": 34.54571428571428,
+          "gc_us": 7.377142857142857,
+          "collision_us": 0.66,
+          "mean_host_work_ms": 7.21199958,
+          "p99_host_work_ms": 20.033339,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "file_selection": {
+          "logic_ms": 0.31169042,
+          "render_ms": 15.91263388,
+          "audio_ms": 0.0843715,
+          "vm_us": 156.715,
+          "gc_us": 53.66,
+          "collision_us": 7.865,
+          "mean_host_work_ms": 16.3086958,
+          "p99_host_work_ms": 23.118606,
+          "rsx_accepted_frames": 200,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 200
+        },
+        "startup": {
+          "logic_ms": 0.3655696142857143,
+          "render_ms": 12.95739431142857,
+          "audio_ms": 0.06846953714285714,
+          "vm_us": 179.1742857142857,
+          "gc_us": 90.30571428571429,
+          "collision_us": 7.517142857142857,
+          "mean_host_work_ms": 13.391433462857142,
+          "p99_host_work_ms": 25.606816,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "castle_intro": {
+          "logic_ms": 0.32826365,
+          "render_ms": 16.595528875714287,
+          "audio_ms": 0.07818726714285715,
+          "vm_us": 72.52714285714286,
+          "gc_us": 110.11142857142858,
+          "collision_us": 3.8728571428571428,
+          "mean_host_work_ms": 17.001979792857142,
+          "p99_host_work_ms": 32.72665,
+          "rsx_accepted_frames": 700,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 700
+        },
+        "tutorial": {
+          "logic_ms": 2.402493125,
+          "render_ms": 18.375647505,
+          "audio_ms": 0.0802844475,
+          "vm_us": 1464.695,
+          "gc_us": 508.29,
+          "collision_us": 49.9675,
+          "mean_host_work_ms": 20.8584250775,
+          "p99_host_work_ms": 46.529826,
+          "rsx_accepted_frames": 400,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 400
+        },
+        "moving_jumping_scrolling": {
+          "logic_ms": 5.12967096,
+          "render_ms": 23.587601951666667,
+          "audio_ms": 0.09461601166666667,
+          "vm_us": 3269.258333333333,
+          "gc_us": 1062.425,
+          "collision_us": 121.92833333333333,
+          "mean_host_work_ms": 28.811888923333335,
+          "p99_host_work_ms": 43.110761,
+          "rsx_accepted_frames": 600,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 600
+        }
+      }
+    },
+    {
+      "label": "optimized",
+      "pair": 1,
+      "binary_sha256": "71ef5016373a1ac409a5abc08c89ad8dab19a8bcdd3943c8b42190cde9b7cb04",
+      "peak_process_rss_kib": 184888,
+      "scenes": {
+        "title": {
+          "logic_ms": 0.11196417142857143,
+          "render_ms": 6.827024971428571,
+          "audio_ms": 0.07463023142857143,
+          "vm_us": 35.542857142857144,
+          "gc_us": 25.208571428571428,
+          "collision_us": 0.45714285714285713,
+          "mean_host_work_ms": 7.013619374285715,
+          "p99_host_work_ms": 21.248163,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "file_selection": {
+          "logic_ms": 0.3153177,
+          "render_ms": 16.169140235,
+          "audio_ms": 0.078996985,
+          "vm_us": 153.84,
+          "gc_us": 59.345,
+          "collision_us": 7.825,
+          "mean_host_work_ms": 16.56345492,
+          "p99_host_work_ms": 26.069464999999997,
+          "rsx_accepted_frames": 200,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 200
+        },
+        "startup": {
+          "logic_ms": 0.3197754342857143,
+          "render_ms": 12.669957731428571,
+          "audio_ms": 0.06993710571428571,
+          "vm_us": 156.6457142857143,
+          "gc_us": 79.65428571428572,
+          "collision_us": 6.771428571428571,
+          "mean_host_work_ms": 13.05967027142857,
+          "p99_host_work_ms": 23.072501,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "castle_intro": {
+          "logic_ms": 0.34176890285714284,
+          "render_ms": 16.42840587857143,
+          "audio_ms": 0.07539477571428571,
+          "vm_us": 78.18857142857142,
+          "gc_us": 107.04857142857144,
+          "collision_us": 3.9242857142857144,
+          "mean_host_work_ms": 16.845569557142856,
+          "p99_host_work_ms": 27.798050999999997,
+          "rsx_accepted_frames": 700,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 700
+        },
+        "tutorial": {
+          "logic_ms": 2.5604463725,
+          "render_ms": 18.7053292975,
+          "audio_ms": 0.084622085,
+          "vm_us": 1489.9675,
+          "gc_us": 601.23,
+          "collision_us": 49.5475,
+          "mean_host_work_ms": 21.350397755,
+          "p99_host_work_ms": 57.412831,
+          "rsx_accepted_frames": 400,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 400
+        },
+        "moving_jumping_scrolling": {
+          "logic_ms": 5.262570333333334,
+          "render_ms": 23.80755003333333,
+          "audio_ms": 0.098543,
+          "vm_us": 3350.4216666666666,
+          "gc_us": 1127.78,
+          "collision_us": 122.43,
+          "mean_host_work_ms": 29.168663366666667,
+          "p99_host_work_ms": 44.030097,
+          "rsx_accepted_frames": 600,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 600
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "pair": 1,
+      "binary_sha256": "0e4dabaf935a1221b7df83bba7796bfae7ffff9de6722335c6f893b38c0a03d5",
+      "peak_process_rss_kib": 184936,
+      "scenes": {
+        "title": {
+          "logic_ms": 0.08893577714285715,
+          "render_ms": 6.808521511428571,
+          "audio_ms": 0.06299845142857143,
+          "vm_us": 30.47142857142857,
+          "gc_us": 10.111428571428572,
+          "collision_us": 0.6142857142857143,
+          "mean_host_work_ms": 6.96045574,
+          "p99_host_work_ms": 20.236407,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "file_selection": {
+          "logic_ms": 0.34458333,
+          "render_ms": 16.224140265,
+          "audio_ms": 0.078985355,
+          "vm_us": 163.64,
+          "gc_us": 61.96,
+          "collision_us": 8.92,
+          "mean_host_work_ms": 16.64770895,
+          "p99_host_work_ms": 22.193832,
+          "rsx_accepted_frames": 200,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 200
+        },
+        "startup": {
+          "logic_ms": 0.39558829714285715,
+          "render_ms": 13.218741414285715,
+          "audio_ms": 0.06285675428571429,
+          "vm_us": 182.51142857142858,
+          "gc_us": 108.63142857142857,
+          "collision_us": 7.288571428571428,
+          "mean_host_work_ms": 13.677186465714286,
+          "p99_host_work_ms": 27.378319,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "castle_intro": {
+          "logic_ms": 0.29791428,
+          "render_ms": 16.342821194285715,
+          "audio_ms": 0.08281263857142857,
+          "vm_us": 72.60285714285715,
+          "gc_us": 84.16428571428571,
+          "collision_us": 4.462857142857143,
+          "mean_host_work_ms": 16.72354811285714,
+          "p99_host_work_ms": 24.868167999999997,
+          "rsx_accepted_frames": 700,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 700
+        },
+        "tutorial": {
+          "logic_ms": 2.6160552075,
+          "render_ms": 18.3482288175,
+          "audio_ms": 0.075099625,
+          "vm_us": 1602.595,
+          "gc_us": 600.3075,
+          "collision_us": 51.0075,
+          "mean_host_work_ms": 21.03938365,
+          "p99_host_work_ms": 45.561361,
+          "rsx_accepted_frames": 400,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 400
+        },
+        "moving_jumping_scrolling": {
+          "logic_ms": 5.805362813333334,
+          "render_ms": 23.507578048333333,
+          "audio_ms": 0.091688415,
+          "vm_us": 3675.4866666666667,
+          "gc_us": 1316.41,
+          "collision_us": 127.59333333333333,
+          "mean_host_work_ms": 29.404629276666668,
+          "p99_host_work_ms": 43.077441,
+          "rsx_accepted_frames": 600,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 600
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "pair": 2,
+      "binary_sha256": "0e4dabaf935a1221b7df83bba7796bfae7ffff9de6722335c6f893b38c0a03d5",
+      "peak_process_rss_kib": 185384,
+      "scenes": {
+        "title": {
+          "logic_ms": 0.10927960857142857,
+          "render_ms": 6.825489505714286,
+          "audio_ms": 0.06471990857142858,
+          "vm_us": 32.37428571428571,
+          "gc_us": 23.68857142857143,
+          "collision_us": 0.49714285714285716,
+          "mean_host_work_ms": 6.9994890228571425,
+          "p99_host_work_ms": 21.175651000000002,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "file_selection": {
+          "logic_ms": 0.346412465,
+          "render_ms": 16.41162552,
+          "audio_ms": 0.0691853,
+          "vm_us": 171.215,
+          "gc_us": 57.225,
+          "collision_us": 8.33,
+          "mean_host_work_ms": 16.827223285,
+          "p99_host_work_ms": 24.041597,
+          "rsx_accepted_frames": 200,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 200
+        },
+        "startup": {
+          "logic_ms": 0.4243366571428571,
+          "render_ms": 13.153747682857142,
+          "audio_ms": 0.06195185142857143,
+          "vm_us": 184.2942857142857,
+          "gc_us": 124.90571428571428,
+          "collision_us": 8.394285714285715,
+          "mean_host_work_ms": 13.640036191428571,
+          "p99_host_work_ms": 28.579083,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "castle_intro": {
+          "logic_ms": 0.3120576442857143,
+          "render_ms": 16.66535665285714,
+          "audio_ms": 0.06835984571428572,
+          "vm_us": 74.64142857142858,
+          "gc_us": 86.98428571428572,
+          "collision_us": 4.0442857142857145,
+          "mean_host_work_ms": 17.045774142857145,
+          "p99_host_work_ms": 27.201376,
+          "rsx_accepted_frames": 700,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 700
+        },
+        "tutorial": {
+          "logic_ms": 2.4251611525,
+          "render_ms": 18.688804345,
+          "audio_ms": 0.075110985,
+          "vm_us": 1479.135,
+          "gc_us": 527.7725,
+          "collision_us": 51.555,
+          "mean_host_work_ms": 21.1890764825,
+          "p99_host_work_ms": 46.30211,
+          "rsx_accepted_frames": 400,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 400
+        },
+        "moving_jumping_scrolling": {
+          "logic_ms": 5.590529266666667,
+          "render_ms": 24.714476905,
+          "audio_ms": 0.09867109333333333,
+          "vm_us": 3472.66,
+          "gc_us": 1133.0666666666666,
+          "collision_us": 130.45166666666665,
+          "mean_host_work_ms": 30.403677265,
+          "p99_host_work_ms": 49.441736999999996,
+          "rsx_accepted_frames": 600,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 600
+        }
+      }
+    },
+    {
+      "label": "optimized",
+      "pair": 2,
+      "binary_sha256": "71ef5016373a1ac409a5abc08c89ad8dab19a8bcdd3943c8b42190cde9b7cb04",
+      "peak_process_rss_kib": 184488,
+      "scenes": {
+        "title": {
+          "logic_ms": 0.07811410285714286,
+          "render_ms": 6.670850717142857,
+          "audio_ms": 0.07248886857142857,
+          "vm_us": 29.945714285714285,
+          "gc_us": 7.314285714285714,
+          "collision_us": 0.6457142857142857,
+          "mean_host_work_ms": 6.821453688571428,
+          "p99_host_work_ms": 21.385209999999997,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "file_selection": {
+          "logic_ms": 0.393639925,
+          "render_ms": 16.17942654,
+          "audio_ms": 0.0784215,
+          "vm_us": 163.725,
+          "gc_us": 119.785,
+          "collision_us": 8.85,
+          "mean_host_work_ms": 16.651487965,
+          "p99_host_work_ms": 25.480746,
+          "rsx_accepted_frames": 200,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 200
+        },
+        "startup": {
+          "logic_ms": 0.40403246285714284,
+          "render_ms": 13.364594342857142,
+          "audio_ms": 0.07819344,
+          "vm_us": 195.68571428571428,
+          "gc_us": 92.02857142857142,
+          "collision_us": 8.708571428571428,
+          "mean_host_work_ms": 13.846820245714285,
+          "p99_host_work_ms": 25.562855,
+          "rsx_accepted_frames": 350,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 350
+        },
+        "castle_intro": {
+          "logic_ms": 0.34713614857142855,
+          "render_ms": 16.547787232857143,
+          "audio_ms": 0.08800289714285714,
+          "vm_us": 74.74142857142857,
+          "gc_us": 106.47714285714285,
+          "collision_us": 4.324285714285714,
+          "mean_host_work_ms": 16.98292627857143,
+          "p99_host_work_ms": 27.443861,
+          "rsx_accepted_frames": 700,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 700
+        },
+        "tutorial": {
+          "logic_ms": 2.49436439,
+          "render_ms": 18.01850429,
+          "audio_ms": 0.080976735,
+          "vm_us": 1525.4325,
+          "gc_us": 577.5675,
+          "collision_us": 47.7575,
+          "mean_host_work_ms": 20.593845415,
+          "p99_host_work_ms": 44.343436999999994,
+          "rsx_accepted_frames": 400,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 400
+        },
+        "moving_jumping_scrolling": {
+          "logic_ms": 5.557159291666666,
+          "render_ms": 23.605360315,
+          "audio_ms": 0.10052142833333333,
+          "vm_us": 3506.585,
+          "gc_us": 1255.485,
+          "collision_us": 125.66833333333334,
+          "mean_host_work_ms": 29.263041035,
+          "p99_host_work_ms": 43.455207,
+          "rsx_accepted_frames": 600,
+          "rsx_rejected_frames": 0,
+          "simulation_steps": 600
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "vm_counter_rows": 3400,
+      "rsx_rows": 3400,
+      "identical_reference_images": 115
+    },
+    {
+      "vm_counter_rows": 3400,
+      "rsx_rows": 3400,
+      "identical_reference_images": 115
+    },
+    {
+      "vm_counter_rows": 3400,
+      "rsx_rows": 3400,
+      "identical_reference_images": 115
+    }
+  ]
+}

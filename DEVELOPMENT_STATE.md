@@ -284,3 +284,17 @@ Use scripts/compare-motion.py ROUTE --reference A B C --candidate D E F
 on reviewed movement folders. It also checks across groups for duplicate
 CSVs, unmatched initial profiles and route, configuration or emulator
 differences. No inference about physical GPU or console performance.
+
+## Fixed-clock AVM1 replay
+
+Previous recovery 18-isolation.tar.gz. Ran python3 scripts/benchmark-avm1.py
+GAME BASE CANDIDATE OUTPUT --pairs 3, alternating order, 3400 frames each.
+See source/validation/sm63-exclusive/lookup-host.json. The 10200 paired
+VM rows (counts), RSX submission records and 345 sampled RGBA comparisons
+matched exactly. Median per-run mean moving logic went from 5.591 to
+5.263 ms (-5.87%), VM from 3473 to 3350 us (-3.52%), total host work
+29.792 to 29.169 ms (-2.09%). The third pair barely changed logic and
+the VM was slower. Castle intro and tutorial logic medians rose 9.52%
+and 2.85% respectively. The host benchmark includes a software reference
+and a command recorder. These results do not predict delivered FPS.
+Keep disabled pending PS3 validation. No user-facing package.
