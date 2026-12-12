@@ -30,3 +30,6 @@ build/host/test_ui_atlas
 cc -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined \
  -Iinclude tests/test_frame_stats.c -o build/host/test_frame_stats
 build/host/test_frame_stats
+cc -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=undefined \
+ -Itests/mock -Iinclude src/audio_output.c tests/test_audio_port.c -o build/host/test_audio_port
+build/host/test_audio_port

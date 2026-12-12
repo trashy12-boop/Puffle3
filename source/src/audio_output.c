@@ -14,18 +14,20 @@ int rp_audio_init(void) {
     if(audioGetPortConfig(port,&config)!=0){audioPortClose(port);audioQuit();return -1;}
     memset((void*)(uintptr_t)config.audioDataStart,0,config.portSize);
     last_read=(u32)*(volatile u64*)(uintptr_t)config.readIndex;
-    ready=1;stopped=1;return 0;
+    ready=1;stopped=1;nonzero_reported=0;return 0;
 }
 void rp_audio_reset(void) {
     if(!ready)return;
-    audioPortStop(port);stopped=1;
+    /* A freshly opened port is already stopped. Never clear a live ring. */
+    rp_audio_pause(1);
+    if(!stopped)return;
     memset((void*)(uintptr_t)config.audioDataStart,0,config.portSize);
     last_read=(u32)*(volatile u64*)(uintptr_t)config.readIndex;
 }
 void rp_audio_pause(int pause) {
     if(!ready)return;
-    if(pause&&!stopped){audioPortStop(port);stopped=1;}
-    else if(!pause&&stopped){audioPortStart(port);stopped=0;}
+    if(pause&&!stopped && audioPortStop(port)==0)stopped=1;
+    else if(!pause&&stopped && audioPortStart(port)==0)stopped=0;
 }
 void rp_audio_pump(void *player) {
     if(!ready||stopped||!player)return;
@@ -34,8 +36,8 @@ void rp_audio_pump(void *player) {
         float *block=(float*)(uintptr_t)config.audioDataStart+last_read*512;
         rp_player_mix(player,block,512);
         if(!nonzero_reported){for(unsigned i=0;i<512;i++)if(block[i]>.001f||block[i]<-.001f){const char msg[]="AUDIO nonzero PCM reached PS3 output ring\n";rp_log_write((const unsigned char*)msg,sizeof(msg)-1);nonzero_reported=1;break;}}
-        __asm__ volatile("sync":::"memory");
+        __atomic_thread_fence(__ATOMIC_SEQ_CST);
         last_read=(last_read+1)%16;
     }
 }
-void rp_audio_shutdown(void) {if(ready){audioPortStop(port);audioPortClose(port);audioQuit();ready=0;}}
+void rp_audio_shutdown(void) {if(ready){rp_audio_pause(1);audioPortClose(port);audioQuit();ready=0;}}

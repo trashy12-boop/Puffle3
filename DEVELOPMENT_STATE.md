@@ -130,3 +130,17 @@ Aggregate free bytes do not guarantee contiguous space. Check failures,
 draw gaps and heap peaks before accepting. No change to default GC settings.
 The experiment compiled to ELF aa4a433edd0b77bf3a8928756fcafd14df14267389b8b9cce67c3237c5eaf23d.
 26 Rust tests passed with one ignored benchmark, plus 7 portable and 8 Python tests.
+
+## Audio lifecycle
+
+Previous verified recovery 09-headroom.tar.gz. RPCS3 on trial.elf reported
+CELL_AUDIO_ERROR_PORT_NOT_RUN on initial movie load. The initial reset
+unconditionally stopped an idle port. Reset and shutdown now share the
+pause guard. A failed start or stop keeps the previous state, and reset
+never clears an active buffer. Native PPU disassembly confirms the portable
+sequentially consistent fence still emits hwsync in rp_audio_pump.
+All eight portable tests pass, including simulated failure and retry.
+Default-feature release rebuilt as audio.elf with SHA256
+f709df4a977eb3c4c257e4f2b7462efd4c8422fc4d91728b5fafcb82f2a5eb84.
+Verify with RPCS3 and PulseAudio monitor before accepting. Do not mix its
+measurements with the earlier timing arms or the optional GC experiment.
