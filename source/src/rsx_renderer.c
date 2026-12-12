@@ -38,6 +38,27 @@ static unsigned upload_count;
  * addresses, and generations change whenever bitmap pixels are modified. */
 static struct {uint64_t id,revision,seen;uint32_t w,h,start,pitch;int premul;} persistent[384];
 static unsigned persistent_count;
+/* One-based chains into the dense array. Keep allocation and eviction
+ * order independent of hash order. Always compare the full bitmap ID. */
+static uint16_t bitmap_head[512], bitmap_next[384];
+
+static unsigned bitmap_bucket(uint64_t id)
+{
+    return ((uint32_t)(id ^ (id >> 32)) * 2654435769u) >> 23;
+}
+
+static void index_bitmap(unsigned slot)
+{
+    unsigned bucket=bitmap_bucket(persistent[slot].id);
+    bitmap_next[slot]=bitmap_head[bucket];
+    bitmap_head[bucket]=(uint16_t)(slot+1);
+}
+
+static void clear_bitmaps(void)
+{
+    persistent_count=persistent_used=0;
+    memset(bitmap_head,0,sizeof bitmap_head);
+}
 #if RP_RSX_GRADIENT_ATLAS
 /* Immutable linear LUTs share one texture. Every row center is exactly
  * representable; horizontal filtering/wrapping and painter order are retained.
@@ -130,6 +151,7 @@ static void collect_textures(void)
 {
     uint32_t used=0;
     unsigned kept=0;
+    memset(bitmap_head,0,sizeof bitmap_head);
     for (unsigned i=0;i<persistent_count;i++) {
         if (persistent[i].seen!=frame_id) {perf.evicted_textures++;continue;}
         uint32_t start=(used+127u)&~127u;
@@ -137,7 +159,8 @@ static void collect_textures(void)
         if (start!=persistent[i].start)
             memmove(arena+VERT_BYTES+start,arena+VERT_BYTES+persistent[i].start,bytes);
         persistent[kept]=persistent[i];
-        persistent[kept++].start=start;
+        persistent[kept].start=start;
+        index_bitmap(kept++);
         used=start+bytes;
     }
     persistent_count=kept;persistent_used=used;compact_requested=0;
@@ -170,7 +193,7 @@ void rp_rsx_shutdown(void)
     free(gradient_atlas);gradient_atlas=NULL;gradient_rows=0;gradient_dirty=gradient_reset=gradient_failed=gradient_enabled=0;
     memset(gradient_ids,0,sizeof gradient_ids);
 #endif
-    persistent_count=persistent_used=0;pending_count=0;
+    clear_bitmaps();pending_count=0;
     rsxkit_depth_destroy(depth); rsxkit_target_destroy(stage);
     ready=0; current=0;
 }
@@ -200,7 +223,7 @@ int rp_rsx_begin(uint32_t rgb)
         memset(gradient_ids,0,sizeof gradient_ids);
     }
 #endif
-    if (flush_requested) {persistent_used=0; persistent_count=0; flush_requested=0;compact_requested=0;}
+    if (flush_requested) {clear_bitmaps(); flush_requested=0;compact_requested=0;}
     else if (compact_requested) collect_textures();
     frame_id++;
     if (rsxkit_bind(stage,depth,320,240)!=RSXKIT_OK) return 0;
@@ -253,7 +276,8 @@ int rp_rsx_mesh(const rsxkit_vertex *v, uint32_t n,
         uint32_t start=0;
         int cached=0, stable=0, slot=-1;
         if (texture_id) {
-            for (unsigned i=0;i<persistent_count;i++) {
+            for (unsigned link=bitmap_head[bitmap_bucket(texture_id)];link;link=bitmap_next[link-1]) {
+                unsigned i=link-1;
                 if (persistent[i].id==texture_id) {slot=(int)i;break;}
             }
             if (slot>=0) {
@@ -279,6 +303,7 @@ int rp_rsx_mesh(const rsxkit_vertex *v, uint32_t n,
                     start=aligned;
                     persistent_used=aligned+(uint32_t)need;
                     persistent[slot].id=texture_id;
+                    index_bitmap((unsigned)slot);
                     persistent[slot].w=w;
                     persistent[slot].h=h;
                     persistent[slot].premul=premultiplied;
