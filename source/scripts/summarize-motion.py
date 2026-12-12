@@ -26,7 +26,9 @@ def metrics(gaps):
 
 def check_tutorial(folder, route, capture_hash):
     """Reject obvious modal overlays. This heuristic cannot certify movement."""
-    if hashlib.sha256(route.read_bytes()).hexdigest() != '21f19f4b6936ae1869afda44911abca8aeb9a34c49c0424569208d97260cde6b':
+    if hashlib.sha256(route.read_bytes()).hexdigest() not in {
+            '21f19f4b6936ae1869afda44911abca8aeb9a34c49c0424569208d97260cde6b',
+            '6f4df81b169523453ecb9e6b74cad98a0b5622532413fc991bd9dc30f67b5c34'}:
         return None
     names = ['dismissed'] + [f'{d}{i}_{j}' for d in ('Right','Left')
                              for i in range(3) for j in range(2)]

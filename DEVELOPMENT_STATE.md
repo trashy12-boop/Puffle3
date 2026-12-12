@@ -241,3 +241,15 @@ pressure-headroom. Prime both caches, alternate order and check C arena
 fragmentation during sustained play. Calibrate a fresh route with a longer
 pre-dismissal wait on both arms. Profile AVM1 logic against render time,
 then repeat with a second game before considering any promotion.
+
+## Same-code GC isolation
+
+Verified previous checkpoint 15-movement.tar.gz. The updated route-settled.json
+extends the fixed tutorial wait from 12 to 18 seconds for both variants.
+Never pool across route hashes. Default audio.elf and pressure-headroom
+relax.elf share the post-audio-fix sources. The latter built from f3fca53
+with RP_EXTRA_PLAYER_FEATURES=pressure-headroom scripts/build-puffle.sh release.
+SHA256 9b2e9d4a3b8be021013f179c62ce35ef69111f27e850e700048f17c279181fcd.
+Use bash settled audio1 relax1 relax2 audio2 audio3 relax3 in the recovered
+emu folder with unused names and both caches primed. Inspect each scene.
+Results pending. Stable branch unchanged.
