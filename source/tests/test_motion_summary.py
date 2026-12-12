@@ -67,3 +67,25 @@ class MotionSummary(unittest.TestCase):
         for k in ('elf','inputs','initial_state'):
             with self.assertRaises(ValueError):
                 module['pool'](runs[:2]+[dict(runs[2],**{k:'changed'})])
+
+    def test_tutorial_overlay(self):
+        from PIL import Image
+        route = Path(__file__).resolve().parents[1]/'validation/sm63-exclusive/route-motion.json'
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            im = Image.new('L',(1280,720),160)
+            for step in json.loads(route.read_text())['steps']:
+                if step.get('capture','').startswith(('Right','Left','dismissed')):
+                    im.save(root/(step['capture']+'.png'))
+            check = module['check_tutorial']
+            record = check(root,route,'hash')
+            self.assertIsNotNone(record)
+            Image.new('L',im.size,60).save(root/'Left2_1.png')
+            with self.assertRaisesRegex(ValueError,'overlay'):
+                check(root,route,'hash')
+            for path in root.glob('*.png'):
+                path.unlink()
+            (root/'scene-check.json').write_text(json.dumps(record))
+            self.assertEqual(record,check(root,route,'hash'))
+            with self.assertRaisesRegex(ValueError,'another capture'):
+                check(root,route,'other')

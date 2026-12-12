@@ -179,3 +179,16 @@ First three movement windows per ELF reviewed visually. base2 13.55 FPS,
 trial1 12.52, gc1 13.52. Keep pressure-headroom opt-in pending fresh launches.
 No stable changes. Different menu waits, wall-clock input positions, cache state
 and concurrent checkpoint activity may affect single-run results.
+
+## Rejecting false movement captures
+
+Latest verified checkpoint 12-audio-verified.tar.gz. The second gc launch
+(gc2) acknowledged every input but the tutorial remained visible throughout.
+Discard it. summarize-motion.py now checks the dark fraction in the center
+of 13 screenshots for this exact route at 1280x720. It saves aggregate
+fractions with the timing capture digest for recovery without screenshots.
+A passed check still requires manual displacement review. Older archives
+without the images or matching scene records need new captures for pooling.
+Use --pool with three or more reviewed launches of one ELF. Duplicate capture
+hashes, missing inputs, different configurations or mixed ELFs are rejected.
+The 0.1% low can depend on just two frames even with three runs.

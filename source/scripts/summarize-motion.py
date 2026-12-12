@@ -24,6 +24,35 @@ def metrics(gaps):
                 worst_ms=max(g), over_100ms_pct=100*sum(t>100 for t in g)/n)
 
 
+def check_tutorial(folder, route, capture_hash):
+    """Reject obvious modal overlays. This heuristic cannot certify movement."""
+    if hashlib.sha256(route.read_bytes()).hexdigest() != '21f19f4b6936ae1869afda44911abca8aeb9a34c49c0424569208d97260cde6b':
+        return None
+    names = ['dismissed'] + [f'{d}{i}_{j}' for d in ('Right','Left')
+                             for i in range(3) for j in range(2)]
+    saved = folder/'scene-check.json'
+    if (folder/'dismissed.png').exists():
+        from PIL import Image
+        fractions = {}
+        for name in names:
+            with Image.open(folder/(name+'.png')) as im:
+                if im.size != (1280,720):
+                    raise ValueError('unexpected tutorial screenshot dimensions')
+                crop = im.crop((350,120,930,510)).convert('L')
+                fractions[name] = sum(crop.histogram()[:90])/(crop.width*crop.height)
+    elif saved.is_file():
+        record = json.loads(saved.read_text())
+        if record['capture_sha256'] != capture_hash:
+            raise ValueError('scene record belongs to another capture')
+        fractions = record['dark_fraction']
+    else:
+        raise ValueError('missing tutorial screenshots and scene record')
+    # Central region was ~81% dark with the dialog and 7-15% during movement.
+    if set(fractions) != set(names) or any(not 0 <= v < .5 for v in fractions.values()):
+        raise ValueError('possible tutorial overlay or incomplete scene evidence')
+    return dict(capture_sha256=capture_hash, dark_fraction=fractions)
+
+
 def extract(folder,route, *, include_gaps=False):
     run = json.loads((folder/'run.json').read_text())
     if run['status'] != 'route-completed-review-required':
@@ -57,6 +86,9 @@ def extract(folder,route, *, include_gaps=False):
     if include_gaps:
         result['_gaps'] = all_gaps
     result['capture_sha256'] = hashlib.sha256((folder/'benchmark-frames.csv').read_bytes()).hexdigest()
+    scene = check_tutorial(folder,route,result['capture_sha256'])
+    if scene is not None:
+        result['scene_check'] = scene
     # These samples span the whole movie launch, including menus.
     core = folder/'ruffle-core.log'
     if core.is_file():
@@ -126,5 +158,7 @@ if __name__ == '__main__':
         if any(r[k]!=results[0][k] for k in ('inputs','initial_state')):
             parser.error('unmatched inputs or initial state')
     for path,r in zip(args.folders,results):
+        if 'scene_check' in r:
+            (path/'scene-check.json').write_text(json.dumps(r.pop('scene_check'),indent=2)+'\n')
         (path/'stats.json').write_text(json.dumps(r,indent=2)+'\n')
         print(path,round(r['fps'],3),[round(m['fps'],2) for m in r['windows']])
