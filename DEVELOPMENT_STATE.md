@@ -1,24 +1,64 @@
-# Puffle3 01.10 v6 • perf/rsx-texture-index
+# Puffle3 development • 2026-12-12
 
-Main 831677f7ac082afafce71f8f77cf52fe27c83609 is the preserved reference.
-Its release package compiled with the locked toolchain. Runtime unverified.
-Baseline PS3 ELF SHA256 33f9c755c5f31532928426a22a34c93794a617eef3eaff81e7dd021ade9ca929.
-The original renderer scales poorly on cache hits in a dense mock scene.
-Physical v5 VM, GC and software mask costs remain unresolved. No release.
-First verified Drive checkpoint 01-baseline.tar.gz. See source/docs/BUILD_CURRENT.md.
-From source run scripts/test-portable.sh then taskset -c 2 python3 scripts/benchmark-textures.py 831677f.
-Next test indexed bitmap and transient lookups and compare command streams.
-Bitmap index prototype uses 1792 bytes. Seven paired micro runs in first.json. Small sets need follow-up. Verified Drive checkpoint 02-native.tar.gz.
+## Recovery
 
-Transient index added and both variants compiled. See source/validation/texture-index
-for results. Rejected unconditional first-slot check (third.json) because it
-slowed the 16-bitmap case. Last verified checkpoint 03-bitmap.tar.gz.
-Run python3 scripts/replay-textures.py /path/to/ref /path/to/candidate
-from source after building each host example per scripts/build-host-benchmarks.sh
-with avm1-fast-paths enabled for both. Five paired runs, host only.
+- Preserved reference main 831677f7ac082afafce71f8f77cf52fe27c83609, 01.10 v6. No stable promotion.
+- Experimental branch perf/rsx-texture-index. Latest successful native code c9cf3a7e185170580b3c855fd89bf3a80f302342. Built release configuration, RFLP00001 unchanged. No native execution or release approval.
+- Latest Drive checkpoint verified before this commit [05-sprites.tar.gz](https://drive.google.com/file/d/16PFhREXi_-QKzjuGuDUEbWQcvUdEu-rQ/view). For later ones check [Recovery Checkpoints](https://drive.google.com/drive/folders/1yM0sbfnGwA2OBzZ8qvASJMX3_Xt5PPbM). Each archive records the preceding verification to avoid a self-reference. Prefer the most recent verified manifest.
+- Extract the final checkpoint, then run git clone -b perf/rsx-texture-index Puffle3.bundle p and git -C p fsck --full. Compare git -C p rev-parse HEAD to the manifest. The bundle includes main. Alternatively fetch the branch from https://github.com/trashy12-boop/Puffle3.git.
 
-Opaque sprites now use a direct row copy only in software, with full guards.
-PS3 release configuration rebuilt (sprite-hashes.txt). 25 Rust tests passed,
-one intentionally ignored. See sprites.json for five host pairs. Keep on
-experimental branch pending native timing. Last verified Drive archive
-04-indexed.tar.gz. Next measure software fallback separately from RSX.
+## Results
+
+See source/validation/texture-index for raw paired samples. Linux x86_64 VM, AMD EPYC 9V74, 9 logical CPUs, CPU 2 affinity, GCC 14.2 -O2, Rust 1.99.1, PPU GCC 13.2.0 -O2 -mcpu=cell. No physical GPU exposed. The RSX probe hashes commands then also rasterizes in software. Its host cost includes both. Neither reciprocal host timings nor old physical v5 logs establish current gameplay FPS.
+
+- c5bd47a and b07226a replace linear searches with bounded chains, retaining full key checks, revision validation and fenced compaction. Extra static arrays total 2176 bytes. Seven alternating paired runs in paired.json. Median CPU ns/draw at 384 persistent textures fell 88.683 to 33.963, at 128 temporary textures 52.350 to 33.487. One persistent texture worsened 25.473 to 26.818. An unconditional slot-zero check hurt the 16-texture case by 7.01% and was discarded (third.json). Index-only full replay changes were small, including a 2.43% slowdown on grid16. Keep experimental.
+- c9cf3a7 adds guarded opaque copies for in-bounds integer translations without masks or color changes. Remaining cases keep tiny-skia. This only accelerates the software path. Five pairs per SWF, alternating order, discard first ten timings per run, compare every RSX record and software images every 30 frames and last. Median of run mean render times, ms.
+
+| Synthetic workload | Frames/run | Reference | Combined | Time saved |
+| --- | ---: | ---: | ---: | ---: |
+| Interactive |160|0.01516|0.01531|−0.96%|
+| Tone |160|0.01198|0.01201|−0.30%|
+| Grid 16 |160|4.557|2.746|39.75%|
+| Grid 128 |160|5.125|1.985|61.27%|
+| Grid 384 |160|5.361|2.029|62.14%|
+| Software, opaque |1200|2.865|0.349|87.84%|
+| Software, half translucent |1200|2.871|1.664|42.04%|
+
+The grids place 768 eight-pixel-square sprites. A multiply blend forces software fallback on the last two workloads. This measures parity with existing behavior, including existing limitations in advanced blending. The median p99 of summed host logic/render/audio work fell from 3.396 to 0.453 ms and 3.320 to 2.725 ms respectively. Peak Linux child RSS across these fallback runs was 28260 KiB. No sampled mismatches or replay crashes. 25 Rust tests passed with one explicitly ignored benchmark, seven portable checks and seven Python tests passed. ASan/UBSan passed the index regression harness with leak checks disabled because LeakSanitizer could not run under tracing. No inference about GPU presentation, audio fidelity, load time, shader compilation, thermals, VRAM or sustained gameplay.
+
+## Resume
+
+Use separate fresh reference and candidate checkouts. In each run the following from source, sharing one verified tool installation. Bootstrap once. Use different absolute output paths for the host binaries. See docs/BUILD_CURRENT.md and scripts/toolchain-lock.json. The current patch chain ends at 11.
+
+```sh
+python3 scripts/bootstrap-linux.py /absolute/tools
+. /absolute/tools/env.sh
+export CARGO_NET_GIT_FETCH_WITH_CLI=true
+scripts/get-ruffle.sh
+scripts/test-portable.sh
+python3 -m unittest discover -s tests
+features=host-rsx-probe,profile-vm,path-snapshots,avm1-fast-paths
+cargo test --locked --release --manifest-path player/Cargo.toml --features "$features" -- --test-threads=1
+cargo build --locked --release --manifest-path player/Cargo.toml --example benchmark --features "$features"
+cp player/target/release/examples/benchmark /absolute/output-for-this-revision
+scripts/build-puffle.sh release
+sha256sum build/*.elf build/*.pkg
+```
+
+In candidate source with compilers stopped, substitute an available single CPU if needed.
+
+```sh
+taskset -c 2 python3 scripts/benchmark-textures.py 831677f >paired.json
+taskset -c 2 python3 scripts/replay-textures.py /absolute/ref /absolute/candidate >sprites.json
+taskset -c 2 python3 scripts/replay-textures.py /absolute/ref /absolute/candidate --frames 1200 --fallback-only >fallback.json
+```
+
+For native validation follow docs/BENCHMARKING.md with prepared local RPCS3 firmware, identical settings, inputs, state, graphics and cache warmth. The benchmark-enable marker writes benchmark-frames.csv. Review screenshots and alignment, exclude menus and pauses. Use one reviewed scene per invocation. Low FPS equals reciprocal mean of slowest 1% or 0.1% of draw intervals, rounded up. Over 62.5 ms counts intervals exceeding two 32 Hz periods. These are CPU draw completions before present.
+
+```sh
+python3 scripts/summarize-draws.py --start 100 --frames 3000 --base a1.csv a2.csv a3.csv --candidate b1.csv b2.csv b3.csv
+```
+
+Next profile real AVM1 VM/GC, mask fallback frequency and the proportion of eligible sprites. Test small texture sets on PPE before retaining the index. Validate moving scenes and blended edges on console. No matching firmware installation, RPCS3, game route or GPU here. No stable merge or tag until representative evidence clears the release criteria. Keep local games, firmware and secrets outside archives.
+
+Reference study used RPCS3 RSX/Common/texture_cache.h, PR 16350 and issue 19625 for invalidation and regression risks. No RPCS3 code imported.
